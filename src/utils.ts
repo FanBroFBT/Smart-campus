@@ -58,7 +58,7 @@ export function checkAvailability(
   if (end - start > MAX_DURATION) {
     return {
       available: false,
-      reason: 'Bookings cannot be longer than 120 minutes.',
+      reason: `Duration is too long: ${end - start} minutes requested, but the maximum is ${MAX_DURATION} minutes. Please choose ${MAX_DURATION} minutes or less.`,
     };
   }
   if (room.blocked) {
