@@ -82,3 +82,22 @@ test('T16 own: starts 1 min after now and touches booking start', () =>
   expect(check(541, 600)).toEqual({ available: true })); // граница "в прошлом": 541 > 540
 test('T17 own: ends exactly at 24:00', () =>
   expect(check(1380, 1440)).toEqual({ available: true })); // граница конца дня
+
+// ---------- Issue #2: regression tests for requests over 120 minutes ----------
+test('T18 AC2/AC6: 121 min shows requested duration and the limit', () =>
+  expect(check(720, 841)).toEqual({
+    available: false,
+    reason:
+      'Duration is too long: 121 minutes requested, but the maximum is 120 minutes. Please choose 120 minutes or less.',
+  }));
+test('T19 AC2/AC5: 120 min is available and room data is not mutated', () => {
+  const room = makeRoom();
+  const before = JSON.parse(JSON.stringify(room));
+  expect(checkAvailability(room, 720, 840, NOW)).toEqual({ available: true });
+  expect(room).toEqual(before);
+});
+test('T20 AC6: a very long request reports its real duration', () =>
+  expect(check(720, 1000)).toEqual({
+    available: false,
+    reason: expect.stringContaining('280 minutes requested'),
+  }));
